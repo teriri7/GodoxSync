@@ -2827,6 +2827,40 @@
   },
   {
     "series": "AD 系列",
+    "model": "AD600Pro",
+    "variant": "通用",
+    "version": "V1.9",
+    "firmware": "ad-series/AD600Pro/Universal/V1.9/AD600pro_V1.90.dfu",
+    "size": 68409,
+    "sha256": "c5ee8043cb2dc86ae2c54558820f21cc44d4b80067bd462a22e72687e72649ac",
+    "status": "已通过软件模拟",
+    "analysis": {
+      "architecture": "thumb1",
+      "container": "DfuSe",
+      "base": "0x8003000",
+      "payload_start": "0x125",
+      "sync_entries": [
+        "0x9ac8"
+      ],
+      "register_writer": "0x800e10e",
+      "divider": "0x80030f0"
+    },
+    "patch": {
+      "helper": "0x10a04",
+      "limit": "0x10c00",
+      "thumb1_divider": "0x80030f0",
+      "sites": [
+        {
+          "offset": "0x9ac8",
+          "stock": "0c4a10b5411c1046f6f70efb",
+          "before": "10b5"
+        }
+      ]
+    },
+    "download_url": "https://www.godox.com.cn/Downloads/Godox_AD600pro_V1.9.zip"
+  },
+  {
+    "series": "AD 系列",
     "model": "AD600Pro II",
     "variant": "通用",
     "version": "V1.13",

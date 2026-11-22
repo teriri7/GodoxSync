@@ -164,7 +164,7 @@ def _checked_write(output: bytearray, offset: int, stock: bytes, replacement: by
 
 
 def dfuse_image(raw: bytes, base: int) -> bytes:
-    """Read the exact one-target, one-element DfuSe layout used by AD200."""
+    """Read the one-target, one-element DfuSe layout used by AD200 and AD600Pro."""
     if (len(raw) < DFUSE_PREFIX_SIZE + DFUSE_SUFFIX_SIZE or
             raw[:6] != b"DfuSe\x01" or raw[10:17] != b"\x01Target" or raw[-8:-4] != b"UFD\x10"):
         raise InputError("DfuSe 升级包头部或尾部格式异常。")

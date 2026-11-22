@@ -27,9 +27,9 @@ GodoxSync 是一款 Windows 桌面工具，用于研究神牛 X 系统的无线 
 | X 系列 | X3、X3Pro、X1R、X2T、XPro P、XPro II、XR、XRS | 33 |
 | V 系列 | V1、V1 mid、V1 Pro、V100、V480、V860 II、V860 III | 32 |
 | TT 系列 | TT350P、TT685 | 6 |
-| AD 系列 | AD100Pro、AD200、AD200Pro、AD200Pro II、AD300Pro、AD300Pro II、AD400Pro、AD400Pro II、AD600BM II、AD600Pro II、AD1200Pro | 12 |
+| AD 系列 | AD100Pro、AD200、AD200Pro、AD200Pro II、AD300Pro、AD300Pro II、AD400Pro、AD400Pro II、AD600BM II、AD600Pro、AD600Pro II、AD1200Pro | 13 |
 | 其他闪光灯 | iT30Pro、P2400 | 7 |
 
-共 **30 个型号、90 个固件版本**。TT685 和 V860 II 的 C／N／S／F／O 版使用 **G1（FRI）**，AD200 V2.6 使用 **G2（DFU）**，其他受支持版本使用 **G3（BIN）**。各型号支持的具体卡口和版本以程序内列表为准。
+共 **31 个型号、91 个固件版本**。TT685 和 V860 II 的 C／N／S／F／O 版使用 **G1（FRI）**，AD200 V2.6 和 AD600Pro V1.9 使用 **G2（DFU）**，其他受支持版本使用 **G3（BIN）**。各型号支持的具体卡口和版本以程序内列表为准。
 
 每版的官网地址、版本、文件大小、SHA-256 和补丁位置都记录在 `profiles.json`。下载并校验的原厂镜像只供当前运行会话复用。发布 ZIP 包含工具、运行时和固件下载配置。
