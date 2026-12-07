@@ -1,4 +1,4 @@
-"""Download the exact factory image assigned to a firmware profile."""
+"""Load the exact factory image assigned to a firmware profile."""
 
 import os
 import subprocess
@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
-from firmware import Firmware, verify_stock
+from firmware import ROOT, Firmware, verify_stock
 from sync_plan import InputError
 
 
@@ -81,9 +81,12 @@ def _rar_image(payload: bytes, item: Firmware) -> bytes:
 
 
 def download_stock(item: Firmware) -> bytes:
+    url = item.download_url
+    if url is None:
+        raise InputError(f"{item.label} 使用本地原厂固件。")
     try:
-        suffix = _check_url(item.download_url)
-        request = Request(item.download_url, headers={"User-Agent": "GodoxSync/1.0"})
+        suffix = _check_url(url)
+        request = Request(url, headers={"User-Agent": "GodoxSync/1.0"})
         with build_opener(_OfficialRedirects()).open(request, timeout=TIMEOUT) as response:
             payload = response.read(ARCHIVE_LIMIT + 1)
         if len(payload) > ARCHIVE_LIMIT:
@@ -97,3 +100,20 @@ def download_stock(item: Firmware) -> bytes:
         raise InputError(f"{item.label} 的原厂压缩包无法读取。") from error
     except InputError as error:
         raise InputError(f"{item.label} 下载或校验失败。{error}") from error
+
+
+def load_stock(item: Firmware) -> bytes:
+    if item.download_url is not None:
+        return download_stock(item)
+
+    relative = Path("firmwares") / item.filename
+    try:
+        with (ROOT / relative).open("rb") as source:
+            raw = source.read(item.size + 1)
+    except OSError as error:
+        raise InputError(f"无法读取 {item.label}。请将原厂文件放入工具目录的 {relative.as_posix()}。") from error
+    try:
+        verify_stock(raw, item)
+    except InputError as error:
+        raise InputError(f"{item.label} 的本地原厂固件校验失败。请核对文件和版本。") from error
+    return raw

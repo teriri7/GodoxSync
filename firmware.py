@@ -44,7 +44,7 @@ class Firmware:
     relative_path: str
     size: int
     digest: str
-    download_url: str
+    download_url: str | None
     status: str
     helper_offset: int | None = None
     helper_fill: int = 0xFF
@@ -274,7 +274,7 @@ def export_firmwares(destination: Path, selection: list[str], plan: dict[int, in
             raise InputError("所选设备包含暂停导出的固件。")
         raw = originals.get(key)
         if raw is None:
-            raise InputError(f"请先下载并校验 {firmware.label} 的原厂固件。")
+            raise InputError(f"请先载入并校验 {firmware.label} 的原厂固件。")
         verify_stock(raw, firmware)
         images[firmware] = _apply_patch(raw, firmware, plan)
 

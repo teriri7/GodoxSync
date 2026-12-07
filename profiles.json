@@ -2473,6 +2473,46 @@
   },
   {
     "series": "AD 系列",
+    "model": "AD100Pro II",
+    "variant": "通用",
+    "version": "V1.07",
+    "firmware": "ad-series/AD100Pro II/Universal/V1.07/AD100ProII_RF433V1_07.bin",
+    "size": 357004,
+    "sha256": "5dd2dd434e0ca531a57fd5ad397a9de1cf4e8acf2374aa6bfc5d7fed17c135dc",
+    "status": "已通过软件模拟",
+    "analysis": {
+      "base": "0x800c000",
+      "payload_start": "0x0",
+      "sync_entries": [
+        "0xabd2"
+      ],
+      "register_writer": "0x801fd7e",
+      "frequency_table": "0x27180",
+      "fr433": {
+        "sync_entry": "0xeca",
+        "writer": "0x8015536",
+        "frequency_table": "0x27297"
+      },
+      "id_register": "r6",
+      "register_seed": {
+        "r4": 50024
+      }
+    },
+    "patch": {
+      "helper": "0x5728c",
+      "limit": "0x57400",
+      "sites": [
+        {
+          "offset": "0xabd2",
+          "stock": "761cb4fbf6f4",
+          "before": "3046"
+        }
+      ]
+    },
+    "download_url": null
+  },
+  {
+    "series": "AD 系列",
     "model": "AD1200Pro",
     "variant": "通用",
     "version": "V1.2",

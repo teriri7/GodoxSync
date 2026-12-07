@@ -12,7 +12,7 @@ const planFile = document.querySelector("#plan-file");
 const state = {
   data: null, step: 0, visited: 0, series: "", model: "",
   query: "", selected: new Set(), ids: new Set(), plan: null, result: null, busy: false,
-  prepared: new Set(), downloadStatus: "",
+  prepared: new Set(), prepareStatus: "",
 };
 let toastTimeout;
 
@@ -101,7 +101,7 @@ function setDeviceState(card, active) {
 }
 
 function devices(page) {
-  title(page, "选取设备版本", "点击下一步后，将自动从神牛官网下载并校验所选固件。");
+  title(page, "选取设备版本", "点击下一步，校验所选固件。标有「本地文件」的版本从工具目录读取，其余版本从官网下载。");
   const family = node("div", "switches series");
   family.setAttribute("aria-label", "设备系列");
   for (const [name, models] of Object.entries(state.data.series)) {
@@ -182,6 +182,7 @@ function versionCards() {
     header.append(node("strong", "", item.variant === "通用" ? item.model : item.variant), mark);
     const meta = node("span", "device-meta");
     meta.append(node("span", "", item.version), node("small", "updater", item.updater));
+    if (item.local) meta.append(node("span", "device-source", "本地文件"));
     card.append(header, meta);
     if (!item.available) card.append(node("span", "device-note", item.status));
     setDeviceState(card, state.selected.has(item.key));
@@ -278,12 +279,12 @@ function controls() {
   next.disabled = state.busy || !state.data || !state.selected.size ||
     (state.step > 0 && !state.ids.size);
   next.replaceChildren(
-    state.downloadStatus ? "下载校验中…" : state.busy ? "处理中…" : state.step < 2 ? "下一步" :
+    state.prepareStatus ? "准备固件中…" : state.busy ? "处理中…" : state.step < 2 ? "下一步" :
       state.result ? "打开输出目录" : "选择位置并导出",
     node("span", "", " →"),
   );
   caption.textContent = state.step === 0
-    ? state.downloadStatus || (state.data ? "支持 " + state.data.firmwares.length + " 个固件版本 · 按需下载" : "")
+    ? state.prepareStatus || (state.data ? "支持 " + state.data.firmwares.length + " 个固件版本" : "")
     : state.step === 1 ? "已选择 " + state.ids.size + " 个 ID" + (idsMatch() ? " · 沿用已保存方案" : "")
       : state.data.candidates.toLocaleString("zh-CN") + " 个候选同步字";
 }
@@ -305,7 +306,7 @@ async function busy(work) {
     showToast(error.message);
   } finally {
     state.busy = false;
-    state.downloadStatus = "";
+    state.prepareStatus = "";
     controls();
   }
 }
@@ -315,7 +316,8 @@ function prepareDevices() {
     const pending = [...state.selected].filter(key => !state.prepared.has(key));
     for (const [index, key] of pending.entries()) {
       const item = state.data.firmwares.find(firmware => firmware.key === key);
-      state.downloadStatus = `正在下载与校验 ${index + 1}/${pending.length} · ${item.label}`;
+      const action = item.local ? "正在校验本地固件" : "正在下载与校验";
+      state.prepareStatus = `${action} ${index + 1}/${pending.length} · ${item.label}`;
       controls();
       await request("prepare", [key]);
       state.prepared.add(key);

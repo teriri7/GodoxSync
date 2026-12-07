@@ -44,19 +44,22 @@ jobs:
           from hashlib import sha256
           from io import BytesIO
           from pathlib import Path
+          from tempfile import TemporaryDirectory
           from tkinter import Tcl
           from zipfile import ZipFile
 
           from app import _catalog
+          import firmware_download
           from firmware import FIRMWARES, ROOT
-          from firmware_download import _check_url, _zip_image
+          from firmware_download import _check_url, _zip_image, load_stock
 
           assert sys.flags.isolated
           assert Tcl().eval("info patchlevel").startswith("8.6.")
           ssl.create_default_context()
           catalog = _catalog()["firmwares"]
           assert catalog and all(item["available"] for item in catalog)
-          assert all(_check_url(item.download_url) for item in FIRMWARES.values())
+          assert all(_check_url(item.download_url) for item in FIRMWARES.values()
+                     if item.download_url is not None)
           assert not any(
               path.is_file() and path.suffix.lower() in {".bin", ".dfu", ".fri", ".rar"}
               for path in ROOT.rglob("*")
@@ -68,7 +71,19 @@ jobs:
           with ZipFile(archive, "w") as package:
               package.writestr("fixtures/" + item.filename, sample)
           assert _zip_image(archive.getvalue(), item) == sample
-          print(f"Portable package contains {len(FIRMWARES)} download profiles.")
+          for local in (entry for entry in FIRMWARES.values() if entry.download_url is None):
+              with TemporaryDirectory() as directory:
+                  folder = Path(directory) / "firmwares"
+                  folder.mkdir()
+                  (folder / local.filename).write_bytes(sample)
+                  fixture = replace(local, size=len(sample), digest=sha256(sample).hexdigest())
+                  original_root = firmware_download.ROOT
+                  firmware_download.ROOT = Path(directory)
+                  try:
+                      assert load_stock(fixture) == sample
+                  finally:
+                      firmware_download.ROOT = original_root
+          print(f"Portable package contains {len(FIRMWARES)} firmware profiles.")
           '@ | & (Join-Path $runtime "python.exe") -B -
 
       - name: Upload the ready-to-use ZIP

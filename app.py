@@ -11,7 +11,7 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 from firmware import BRANDS, FIRMWARES, ROOT, SERIES, export_firmwares
-from firmware_download import download_stock
+from firmware_download import load_stock
 from sync_plan import (
     DEFAULT_IDS, IDS, InputError, candidate_words, decode_plan, encode_plan, generate_plan,
 )
@@ -37,7 +37,7 @@ def _catalog() -> dict:
                 "filename": item.filename, "label": item.label,
                 "updater": ("G1" if item.fri_model is not None else
                             "G2" if item.dfuse_base is not None else "G3"),
-                "available": item.available, "status": item.status,
+                "available": item.available, "status": item.status, "local": item.download_url is None,
             }
             for key, item in FIRMWARES.items()
         ],
@@ -101,7 +101,7 @@ class Desktop:
             try:
                 for key in selection:
                     if key not in self.originals:
-                        self.originals[key] = download_stock(FIRMWARES[key])
+                        self.originals[key] = load_stock(FIRMWARES[key])
                 return {"prepared": selection}
             finally:
                 self.lock.release()
@@ -127,7 +127,7 @@ class Desktop:
             raise InputError("正在处理固件，请等待当前操作完成。")
         try:
             if any(key not in self.originals for key in selection):
-                raise InputError("请先返回设备步骤，下载并校验所选固件。")
+                raise InputError("请先返回设备步骤，载入并校验所选固件。")
             initial = self.last_export.parent if self.last_export else Path.home()
             destination = _choose_directory(initial)
             if not destination:
